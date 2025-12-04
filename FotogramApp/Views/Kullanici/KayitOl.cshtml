@@ -1,0 +1,77 @@
+﻿@using FotogramApp.Models.Entity
+@model Kullanici
+@{
+    ViewBag.Title = "Kayıt ◦ Fotogram";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link href="~/Content/kayit-giris.css" rel="stylesheet" />
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+
+<style>
+    .input-validation-error {
+        border-color: #da4737;
+    }
+
+    .field-validation-error {
+        background-color: #da4737;
+        color: white;
+        margin-top: 0px;
+        border-radius: 5px;
+        padding: 3px;
+        position: relative;
+        text-align: center;
+    }
+</style>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    <section class="login-info">
+        <div class="container">
+            <div class="row main">
+                <div class="form-header">
+                    <h1 class="text-center ">Kayıt Ol</h1>
+                </div>
+                <div class="main-content">
+                    @if (ViewBag.RegisterError != null)
+                    {
+                        <p class="text-center" style="color:white;background-color:#da4737;border-radius:5px;"><b>@ViewBag.RegisterError</b></p>
+                    }
+
+                    <div class="input-group ">
+                        <span class="input-group-addon" style="color:cornflowerblue;"><span class="glyphicon glyphicon-user" aria-hidden="true"></span></span>
+                        @*@Html.LabelFor(m => m.Username, new { @class = "form-control" })*@
+                        @Html.TextBoxFor(m => m.Username, new { @class = "form-control", placeholder = "Kullanıcı Adınız" })
+                        @Html.ValidationMessageFor(m => m.Username, "", new { @class = "text-danger" })
+                    </div>
+                    <div class="input-group">
+                        <span class="input-group-addon" style="color:cornflowerblue;"><span class="glyphicon glyphicon-lock" aria-hidden="true"></span></span>
+                        @*@Html.LabelFor(m => m.Sifre, new { @class = "form-control" })*@
+                        @Html.TextBoxFor(m => m.Sifre, new { @class = "form-control", placeholder = "Şifreniz", type="password" })
+                        @Html.ValidationMessageFor(m => m.Sifre, "", new { @class = "text-danger" })
+                    </div>
+                    <div class="input-group">
+                        <span class="input-group-addon" style="color:cornflowerblue;"><span class="glyphicon glyphicon-console" aria-hidden="true"></span></span>
+                        @*@Html.LabelFor(m => m.Ad, new { @class = "form-control" })*@
+                        @Html.TextBoxFor(m => m.Ad, new { @class = "form-control", placeholder = "Adınız" })
+                        @Html.ValidationMessageFor(m => m.Ad, "", new { @class = "text-danger" })
+                    </div>
+                    <div class="input-group">
+                        <span class="input-group-addon" style="color:cornflowerblue;"><span class="glyphicon glyphicon-console" aria-hidden="true"></span></span>
+                        @*@Html.LabelFor(m => m.Soyad, new { @class = "form-control" })*@
+                        @Html.TextBoxFor(m => m.Soyad, new { @class = "form-control", placeholder = "Soyadınız" })
+                        @Html.ValidationMessageFor(m => m.Soyad, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="form-group ">
+                        <button type="submit" class="btn btn-primary btn-lg btn-block login-button">Kayıt Ol</button>
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+    </section>
+}

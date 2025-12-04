@@ -1,0 +1,38 @@
+﻿@using FotogramApp.Models.Entity
+@model Fotograf
+
+@{
+    FotogramDbEntities db = new FotogramDbEntities();
+    var user = db.Kullanici.Find(Model.KullaniciId);
+}
+
+<div class="container">
+
+    <div class="row">
+
+        <div class="col-md-12">
+
+            <a href="/Kullanici/ProfileGit/@Model.Kullanici.Id" style="text-decoration:none;">
+                <img src="@Url.Content(Model.Kullanici.PpPath)" class="img-circle style_prevu_kit" width="32" height="32"> &nbsp;
+            </a>
+            <a href="/Kullanici/ProfileGit/@Model.Kullanici.Id" style="text-decoration:none;">
+                <b>@Model.Kullanici.Username</b>
+            </a>
+            <p></p>
+            <p></p>
+            <p></p>
+            <div>
+
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<img src="@Url.Content(Model.FotoPath)" class="card-img-top text-center img-rounded" width="500" height="500">
+
+            </div>
+
+
+            <p><h4><span class="glyphicon glyphicon-tags" style="color:cornflowerblue"></span>&nbsp;&nbsp;<b>@Model.Aciklamasi</b></h4></p>
+            <p><h5><span class="glyphicon glyphicon-map-marker" style="color:darksalmon"></span>&nbsp;&nbsp;<b>@Model.Yeri</b></h5></p>
+            <p><h5><span class="glyphicon glyphicon-time" style="color:darkblue"></span>&nbsp;&nbsp;@Model.Zamani.Value.ToString("dd-MM-yyyy HH:mm ")</h5></p>
+        </div>
+
+    </div>
+
+</div>

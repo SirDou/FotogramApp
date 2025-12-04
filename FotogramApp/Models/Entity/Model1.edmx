@@ -1,0 +1,488 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+      <Schema Namespace="FotogramDbModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="Begeni">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="KullaniciId" Type="int" />
+          <Property Name="FotografId" Type="int" />
+        </EntityType>
+        <EntityType Name="Fotograf">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="KullaniciId" Type="int" />
+          <Property Name="Aciklamasi" Type="varchar" MaxLength="200" />
+          <Property Name="Yeri" Type="varchar" MaxLength="75" />
+          <Property Name="Zamani" Type="datetime" />
+          <Property Name="FotoPath" Type="varchar(max)" />
+          <Property Name="YorumSayisi" Type="int" />
+          <Property Name="BegeniSayisi" Type="int" />
+        </EntityType>
+        <EntityType Name="Kullanici">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Username" Type="varchar" MaxLength="20" />
+          <Property Name="Sifre" Type="varchar" MaxLength="20" />
+          <Property Name="Ad" Type="varchar" MaxLength="20" />
+          <Property Name="Soyad" Type="varchar" MaxLength="20" />
+          <Property Name="PpPath" Type="varchar(max)" />
+          <Property Name="Bio" Type="varchar" MaxLength="200" />
+          <Property Name="FotoSayisi" Type="int" />
+        </EntityType>
+        <EntityType Name="sysdiagrams">
+          <Key>
+            <PropertyRef Name="diagram_id" />
+          </Key>
+          <Property Name="name" Type="nvarchar" MaxLength="128" Nullable="false" />
+          <Property Name="principal_id" Type="int" Nullable="false" />
+          <Property Name="diagram_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="version" Type="int" />
+          <Property Name="definition" Type="varbinary(max)" />
+        </EntityType>
+        <EntityType Name="Takip">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="TakipEdenKullaniciId" Type="int" />
+          <Property Name="TakipEdilenKullaniciId" Type="int" />
+        </EntityType>
+        <EntityType Name="Yorum">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="KullaniciId" Type="int" />
+          <Property Name="FotografId" Type="int" />
+          <Property Name="İcerik" Type="varchar" MaxLength="300" />
+          <Property Name="Zamani" Type="datetime" />
+        </EntityType>
+        <Association Name="FK_Begeni_Fotograf">
+          <End Role="Fotograf" Type="Self.Fotograf" Multiplicity="0..1" />
+          <End Role="Begeni" Type="Self.Begeni" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Fotograf">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="Begeni">
+              <PropertyRef Name="FotografId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Begeni_Kullanici">
+          <End Role="Kullanici" Type="Self.Kullanici" Multiplicity="0..1" />
+          <End Role="Begeni" Type="Self.Begeni" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Kullanici">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="Begeni">
+              <PropertyRef Name="KullaniciId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Fotograf_Kullanici">
+          <End Role="Kullanici" Type="Self.Kullanici" Multiplicity="0..1" />
+          <End Role="Fotograf" Type="Self.Fotograf" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Kullanici">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="Fotograf">
+              <PropertyRef Name="KullaniciId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Takip_Kullanici">
+          <End Role="Kullanici" Type="Self.Kullanici" Multiplicity="0..1" />
+          <End Role="Takip" Type="Self.Takip" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Kullanici">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="Takip">
+              <PropertyRef Name="TakipEdenKullaniciId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Takip_Kullanici1">
+          <End Role="Kullanici" Type="Self.Kullanici" Multiplicity="0..1" />
+          <End Role="Takip" Type="Self.Takip" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Kullanici">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="Takip">
+              <PropertyRef Name="TakipEdilenKullaniciId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Yorum_Fotograf">
+          <End Role="Fotograf" Type="Self.Fotograf" Multiplicity="0..1" />
+          <End Role="Yorum" Type="Self.Yorum" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Fotograf">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="Yorum">
+              <PropertyRef Name="FotografId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Yorum_Kullanici">
+          <End Role="Kullanici" Type="Self.Kullanici" Multiplicity="0..1" />
+          <End Role="Yorum" Type="Self.Yorum" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Kullanici">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="Yorum">
+              <PropertyRef Name="KullaniciId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="FotogramDbModelStoreContainer">
+          <EntitySet Name="Begeni" EntityType="Self.Begeni" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Fotograf" EntityType="Self.Fotograf" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Kullanici" EntityType="Self.Kullanici" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="sysdiagrams" EntityType="Self.sysdiagrams" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Takip" EntityType="Self.Takip" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Yorum" EntityType="Self.Yorum" Schema="dbo" store:Type="Tables" />
+          <AssociationSet Name="FK_Begeni_Fotograf" Association="Self.FK_Begeni_Fotograf">
+            <End Role="Fotograf" EntitySet="Fotograf" />
+            <End Role="Begeni" EntitySet="Begeni" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Begeni_Kullanici" Association="Self.FK_Begeni_Kullanici">
+            <End Role="Kullanici" EntitySet="Kullanici" />
+            <End Role="Begeni" EntitySet="Begeni" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Fotograf_Kullanici" Association="Self.FK_Fotograf_Kullanici">
+            <End Role="Kullanici" EntitySet="Kullanici" />
+            <End Role="Fotograf" EntitySet="Fotograf" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Takip_Kullanici" Association="Self.FK_Takip_Kullanici">
+            <End Role="Kullanici" EntitySet="Kullanici" />
+            <End Role="Takip" EntitySet="Takip" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Takip_Kullanici1" Association="Self.FK_Takip_Kullanici1">
+            <End Role="Kullanici" EntitySet="Kullanici" />
+            <End Role="Takip" EntitySet="Takip" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Yorum_Fotograf" Association="Self.FK_Yorum_Fotograf">
+            <End Role="Fotograf" EntitySet="Fotograf" />
+            <End Role="Yorum" EntitySet="Yorum" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Yorum_Kullanici" Association="Self.FK_Yorum_Kullanici">
+            <End Role="Kullanici" EntitySet="Kullanici" />
+            <End Role="Yorum" EntitySet="Yorum" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema>
+    </edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="FotogramDbModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+        <EntityType Name="Begeni">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="KullaniciId" Type="Int32" />
+          <Property Name="FotografId" Type="Int32" />
+          <NavigationProperty Name="Fotograf" Relationship="Self.FK_Begeni_Fotograf" FromRole="Begeni" ToRole="Fotograf" />
+          <NavigationProperty Name="Kullanici" Relationship="Self.FK_Begeni_Kullanici" FromRole="Begeni" ToRole="Kullanici" />
+        </EntityType>
+        <EntityType Name="Fotograf">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="KullaniciId" Type="Int32" />
+          <Property Name="Aciklamasi" Type="String" MaxLength="200" FixedLength="false" Unicode="false" />
+          <Property Name="Yeri" Type="String" MaxLength="75" FixedLength="false" Unicode="false" />
+          <Property Name="Zamani" Type="DateTime" Precision="3" />
+          <Property Name="FotoPath" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="YorumSayisi" Type="Int32" />
+          <Property Name="BegeniSayisi" Type="Int32" />
+          <NavigationProperty Name="Begeni" Relationship="Self.FK_Begeni_Fotograf" FromRole="Fotograf" ToRole="Begeni" />
+          <NavigationProperty Name="Kullanici" Relationship="Self.FK_Fotograf_Kullanici" FromRole="Fotograf" ToRole="Kullanici" />
+          <NavigationProperty Name="Yorum" Relationship="Self.FK_Yorum_Fotograf" FromRole="Fotograf" ToRole="Yorum" />
+        </EntityType>
+        <EntityType Name="Kullanici">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Username" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
+          <Property Name="Sifre" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
+          <Property Name="Ad" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
+          <Property Name="Soyad" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
+          <Property Name="PpPath" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="Bio" Type="String" MaxLength="200" FixedLength="false" Unicode="false" />
+          <Property Name="FotoSayisi" Type="Int32" />
+          <NavigationProperty Name="Begeni" Relationship="Self.FK_Begeni_Kullanici" FromRole="Kullanici" ToRole="Begeni" />
+          <NavigationProperty Name="Fotograf" Relationship="Self.FK_Fotograf_Kullanici" FromRole="Kullanici" ToRole="Fotograf" />
+          <NavigationProperty Name="Takip" Relationship="Self.FK_Takip_Kullanici" FromRole="Kullanici" ToRole="Takip" />
+          <NavigationProperty Name="Takip1" Relationship="Self.FK_Takip_Kullanici1" FromRole="Kullanici" ToRole="Takip" />
+          <NavigationProperty Name="Yorum" Relationship="Self.FK_Yorum_Kullanici" FromRole="Kullanici" ToRole="Yorum" />
+        </EntityType>
+        <EntityType Name="sysdiagrams">
+          <Key>
+            <PropertyRef Name="diagram_id" />
+          </Key>
+          <Property Name="name" Type="String" MaxLength="128" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="principal_id" Type="Int32" Nullable="false" />
+          <Property Name="diagram_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="version" Type="Int32" />
+          <Property Name="definition" Type="Binary" MaxLength="Max" FixedLength="false" />
+        </EntityType>
+        <EntityType Name="Takip">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="TakipEdenKullaniciId" Type="Int32" />
+          <Property Name="TakipEdilenKullaniciId" Type="Int32" />
+          <NavigationProperty Name="Kullanici" Relationship="Self.FK_Takip_Kullanici" FromRole="Takip" ToRole="Kullanici" />
+          <NavigationProperty Name="Kullanici1" Relationship="Self.FK_Takip_Kullanici1" FromRole="Takip" ToRole="Kullanici" />
+        </EntityType>
+        <EntityType Name="Yorum">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="KullaniciId" Type="Int32" />
+          <Property Name="FotografId" Type="Int32" />
+          <Property Name="İcerik" Type="String" MaxLength="300" FixedLength="false" Unicode="false" />
+          <Property Name="Zamani" Type="DateTime" Precision="3" />
+          <NavigationProperty Name="Fotograf" Relationship="Self.FK_Yorum_Fotograf" FromRole="Yorum" ToRole="Fotograf" />
+          <NavigationProperty Name="Kullanici" Relationship="Self.FK_Yorum_Kullanici" FromRole="Yorum" ToRole="Kullanici" />
+        </EntityType>
+        <Association Name="FK_Begeni_Fotograf">
+          <End Role="Fotograf" Type="Self.Fotograf" Multiplicity="0..1" />
+          <End Role="Begeni" Type="Self.Begeni" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Fotograf">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="Begeni">
+              <PropertyRef Name="FotografId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Begeni_Kullanici">
+          <End Role="Kullanici" Type="Self.Kullanici" Multiplicity="0..1" />
+          <End Role="Begeni" Type="Self.Begeni" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Kullanici">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="Begeni">
+              <PropertyRef Name="KullaniciId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Fotograf_Kullanici">
+          <End Role="Kullanici" Type="Self.Kullanici" Multiplicity="0..1" />
+          <End Role="Fotograf" Type="Self.Fotograf" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Kullanici">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="Fotograf">
+              <PropertyRef Name="KullaniciId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Yorum_Fotograf">
+          <End Role="Fotograf" Type="Self.Fotograf" Multiplicity="0..1" />
+          <End Role="Yorum" Type="Self.Yorum" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Fotograf">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="Yorum">
+              <PropertyRef Name="FotografId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Takip_Kullanici">
+          <End Role="Kullanici" Type="Self.Kullanici" Multiplicity="0..1" />
+          <End Role="Takip" Type="Self.Takip" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Kullanici">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="Takip">
+              <PropertyRef Name="TakipEdenKullaniciId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Takip_Kullanici1">
+          <End Role="Kullanici" Type="Self.Kullanici" Multiplicity="0..1" />
+          <End Role="Takip" Type="Self.Takip" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Kullanici">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="Takip">
+              <PropertyRef Name="TakipEdilenKullaniciId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Yorum_Kullanici">
+          <End Role="Kullanici" Type="Self.Kullanici" Multiplicity="0..1" />
+          <End Role="Yorum" Type="Self.Yorum" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Kullanici">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="Yorum">
+              <PropertyRef Name="KullaniciId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="FotogramDbEntities" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="Begeni" EntityType="Self.Begeni" />
+          <EntitySet Name="Fotograf" EntityType="Self.Fotograf" />
+          <EntitySet Name="Kullanici" EntityType="Self.Kullanici" />
+          <EntitySet Name="sysdiagrams" EntityType="Self.sysdiagrams" />
+          <EntitySet Name="Takip" EntityType="Self.Takip" />
+          <EntitySet Name="Yorum" EntityType="Self.Yorum" />
+          <AssociationSet Name="FK_Begeni_Fotograf" Association="Self.FK_Begeni_Fotograf">
+            <End Role="Fotograf" EntitySet="Fotograf" />
+            <End Role="Begeni" EntitySet="Begeni" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Begeni_Kullanici" Association="Self.FK_Begeni_Kullanici">
+            <End Role="Kullanici" EntitySet="Kullanici" />
+            <End Role="Begeni" EntitySet="Begeni" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Fotograf_Kullanici" Association="Self.FK_Fotograf_Kullanici">
+            <End Role="Kullanici" EntitySet="Kullanici" />
+            <End Role="Fotograf" EntitySet="Fotograf" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Yorum_Fotograf" Association="Self.FK_Yorum_Fotograf">
+            <End Role="Fotograf" EntitySet="Fotograf" />
+            <End Role="Yorum" EntitySet="Yorum" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Takip_Kullanici" Association="Self.FK_Takip_Kullanici">
+            <End Role="Kullanici" EntitySet="Kullanici" />
+            <End Role="Takip" EntitySet="Takip" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Takip_Kullanici1" Association="Self.FK_Takip_Kullanici1">
+            <End Role="Kullanici" EntitySet="Kullanici" />
+            <End Role="Takip" EntitySet="Takip" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Yorum_Kullanici" Association="Self.FK_Yorum_Kullanici">
+            <End Role="Kullanici" EntitySet="Kullanici" />
+            <End Role="Yorum" EntitySet="Yorum" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="FotogramDbModelStoreContainer" CdmEntityContainer="FotogramDbEntities">
+          <EntitySetMapping Name="Begeni">
+            <EntityTypeMapping TypeName="FotogramDbModel.Begeni">
+              <MappingFragment StoreEntitySet="Begeni">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="KullaniciId" ColumnName="KullaniciId" />
+                <ScalarProperty Name="FotografId" ColumnName="FotografId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Fotograf">
+            <EntityTypeMapping TypeName="FotogramDbModel.Fotograf">
+              <MappingFragment StoreEntitySet="Fotograf">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="KullaniciId" ColumnName="KullaniciId" />
+                <ScalarProperty Name="Aciklamasi" ColumnName="Aciklamasi" />
+                <ScalarProperty Name="Yeri" ColumnName="Yeri" />
+                <ScalarProperty Name="Zamani" ColumnName="Zamani" />
+                <ScalarProperty Name="FotoPath" ColumnName="FotoPath" />
+                <ScalarProperty Name="YorumSayisi" ColumnName="YorumSayisi" />
+                <ScalarProperty Name="BegeniSayisi" ColumnName="BegeniSayisi" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Kullanici">
+            <EntityTypeMapping TypeName="FotogramDbModel.Kullanici">
+              <MappingFragment StoreEntitySet="Kullanici">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="Username" ColumnName="Username" />
+                <ScalarProperty Name="Sifre" ColumnName="Sifre" />
+                <ScalarProperty Name="Ad" ColumnName="Ad" />
+                <ScalarProperty Name="Soyad" ColumnName="Soyad" />
+                <ScalarProperty Name="PpPath" ColumnName="PpPath" />
+                <ScalarProperty Name="Bio" ColumnName="Bio" />
+                <ScalarProperty Name="FotoSayisi" ColumnName="FotoSayisi" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="sysdiagrams">
+            <EntityTypeMapping TypeName="FotogramDbModel.sysdiagrams">
+              <MappingFragment StoreEntitySet="sysdiagrams">
+                <ScalarProperty Name="name" ColumnName="name" />
+                <ScalarProperty Name="principal_id" ColumnName="principal_id" />
+                <ScalarProperty Name="diagram_id" ColumnName="diagram_id" />
+                <ScalarProperty Name="version" ColumnName="version" />
+                <ScalarProperty Name="definition" ColumnName="definition" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Takip">
+            <EntityTypeMapping TypeName="FotogramDbModel.Takip">
+              <MappingFragment StoreEntitySet="Takip">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="TakipEdenKullaniciId" ColumnName="TakipEdenKullaniciId" />
+                <ScalarProperty Name="TakipEdilenKullaniciId" ColumnName="TakipEdilenKullaniciId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Yorum">
+            <EntityTypeMapping TypeName="FotogramDbModel.Yorum">
+              <MappingFragment StoreEntitySet="Yorum">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="KullaniciId" ColumnName="KullaniciId" />
+                <ScalarProperty Name="FotografId" ColumnName="FotografId" />
+                <ScalarProperty Name="İcerik" ColumnName="İcerik" />
+                <ScalarProperty Name="Zamani" ColumnName="Zamani" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+        </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="false" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="true" />
+        <DesignerProperty Name="UseLegacyProvider" Value="false" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="None" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams></Diagrams>
+  </Designer>
+</edmx:Edmx>

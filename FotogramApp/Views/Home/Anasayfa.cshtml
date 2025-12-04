@@ -1,0 +1,141 @@
+﻿@using FotogramApp.ViewModels
+@using FotogramApp.Models.Entity
+@model AnasayfaViewModel
+@{
+    ViewBag.Title = "Anasayfa ◦ Fotogram";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@{
+    FotogramDbEntities db = new FotogramDbEntities();
+    var user = Session["user"] as Kullanici;
+}
+
+@*DESKTOP-3F54PVA*@
+
+<div id="bar"></div>
+
+@foreach (var foto in Model.Fotograflar.OrderByDescending(x => x.Zamani))
+{
+
+    if (foto != null)
+    {
+
+        <div class="col-md-offset-3 col-md-6">
+            <div class="col-md-12 tooltip-div table-bordered img-rounded" data-foto-id="@foto.Id" style="height:730px;">
+                <br />
+                <h5 class="card-title">
+                    <b>
+                        <a href="/Kullanici/ProfileGit/@foto.KullaniciId" style="text-decoration:none;">
+                            <img src="@Url.Content(foto.Kullanici.PpPath)" class="img-circle style_prevu_kit" width="32" height="32" /> &nbsp;
+                        </a>
+                        <a href="/Kullanici/ProfileGit/@foto.KullaniciId" data-placement="right" data-toggle="tooltip" style="text-decoration:none;">
+                            @foto.Kullanici.Username
+                        </a>
+                    </b>
+
+                </h5>
+                <br />
+                <div class="card">
+                    <img src="@Url.Content(foto.FotoPath)" class="card-img-top img-rounded" width="500" height="500">
+                    <div class="card-body">
+                        <br />
+                        @if (foto.Aciklamasi != null)
+                        {
+
+                            <p class="card-text"><span class="glyphicon glyphicon-tags" style="color:cornflowerblue"></span>&nbsp;&nbsp;<b>@foto.Aciklamasi</b></p>
+                        }
+                        else
+                        {
+
+                            <p class="card-text"><span class="glyphicon glyphicon-tags" style="color:cornflowerblue"></span> <br /> </p>
+                        }
+                        @if (foto.Yeri != null)
+                        {
+                            <span class="pull-right"><b>@foto.Zamani.Value.ToString("dd-MM-yyyy HH:mm ")</b></span>
+                            <p class="card-text"><h5 class="card-title"><span class="glyphicon glyphicon-map-marker" style="color:darksalmon"></span>&nbsp;&nbsp;<b>@foto.Yeri</b></h5></p>
+                        }
+                        else
+                        {
+                            <span class="pull-right"><b>@foto.Zamani.Value.ToString("dd-MM-yyyy HH:mm ")</b></span>
+                            <p class="card-text"><span class="glyphicon glyphicon-map-marker" style="color:darksalmon"></span> <br /> </p>
+                        }
+
+                    </div>
+                </div>
+                @{
+                    var begeniSayisi = db.Begeni.Where(x => x.FotografId == foto.Id).ToList().Count;
+                }
+                <div class="text-left col-md-6">
+                    <button class="btn btn-default btn-sm btn3d" data-liked="false" data-foto-id="@foto.Id">
+                        <span class="glyphicon glyphicon-heart-empty like-star" style="color:crimson"></span>
+                    </button>
+                    <button class="btn btn-sm btn3d btn-danger" data-toggle="modal" data-target="#begeniModal" data-foto-id="@foto.Id">
+                        @begeniSayisi
+                    </button>
+                </div>
+                @{ var yorumSayisi = db.Yorum.Where(m => m.FotografId == foto.Id).ToList().Count; }
+                <div class="text-right col-md-6">
+                    <button class="btn btn-info btn-sm btn3d" data-toggle="modal" data-target="#yorumlarModal" data-foto-id="@foto.Id">@yorumSayisi Yorum</button>
+                </div>
+            </div>
+
+            @{
+                var fotoSayisi = db.Fotograf.Where(x => x.Kullanici.Id == foto.Kullanici.Id).ToList();
+                var takipSayisi = db.Takip.Where(x => x.TakipEdenKullaniciId == foto.Kullanici.Id).ToList();
+                var takipciSayisi = db.Takip.Where(x => x.TakipEdilenKullaniciId == foto.Kullanici.Id).ToList();
+            }
+
+            <script>
+                $('.tooltip-div').tooltip({
+                    selector: "[data-toggle=tooltip]",
+                    container: "body",
+                    title: '<b style="color:snow;"><img src="@Url.Content(foto.Kullanici.PpPath)" class="img-circle" width="25" height="25"/>@(" " + foto.Kullanici.Username)<br />@(" " + fotoSayisi.Count + " Gönderi")<br />@(takipSayisi.Count + " Takip")<br />@(takipciSayisi.Count + " Takipçi")</b>',
+                    html: true
+                });
+            </script>
+
+        </div>
+    }
+}
+
+
+<div class="modal fade" id="begeniModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title text-center" id="myModalLabel"><b><span class="glyphicon glyphicon-heart text-danger"></span> Beğenenler</b></h4>
+            </div>
+            <div class="modal-body" id="modal_body3">
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/Scripts/begeniScript.js"></script>
+
+
+<div class="modal fade" id="yorumlarModal" tabindex="-1" role="dialog" aria-labelledby="yorumlarLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="yorumlarHeader">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <br />
+                <h4 class="modal-title text-center" id="yorumlarLabel"><b><span class="glyphicon glyphicon-comment text-primary"></span> Yorumlar</b></h4>
+            </div>
+            <div class="modal-body" id="yorumlarBody">
+
+            </div>
+            <div class="modal-footer" id="yorumlarFooter">
+                <button type="button" class="btn btn-primary" data-dismiss="modal">Kapat</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/Scripts/yorumScript.js"></script>
+
+
+

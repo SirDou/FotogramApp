@@ -1,0 +1,293 @@
+﻿@using FotogramApp.ViewModels
+@using FotogramApp.Models.Entity
+@model AnasayfaViewModel
+
+@{
+    var username = Model.Kullanici.Username.ToString();
+    var ad = Model.Kullanici.Ad.ToString();
+    var soyad = Model.Kullanici.Soyad.ToString();
+    ViewBag.Title = username + " (" + (ad + " " + soyad) + ") ◦ Fotogram";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@{
+    FotogramDbEntities db = new FotogramDbEntities();
+    var user = Session["user"] as Kullanici;
+    var fotografSayisi = db.Fotograf.Where(m => m.KullaniciId == Model.Kullanici.Id).ToList().Count;
+    var takipSayisi = db.Takip.Where(m => m.TakipEdenKullaniciId == Model.Kullanici.Id).ToList().Count;
+    var takipciSayisi = db.Takip.Where(m => m.TakipEdilenKullaniciId == Model.Kullanici.Id).ToList().Count;
+}
+
+<div id="bar"></div>
+
+<div class="form-horizontal">
+
+    <div class="col-md-offset-1 col-md-3 text-center">
+        <hr />
+        <br />
+        <img src="@Url.Content(Model.Kullanici.PpPath)" class="img-circle" width="128" height="128" alt="Profil Fotoğrafı" />
+        <br /><br />
+        <p class="text-center"><b>@Model.Kullanici.Username</b></p>
+        @{ 
+                var takipEdilme = db.Takip.FirstOrDefault(x => x.TakipEdenKullaniciId == Model.Kullanici.Id && x.TakipEdilenKullaniciId == user.Id);
+                var takipEtme = db.Takip.FirstOrDefault(x => x.TakipEdenKullaniciId == user.Id && x.TakipEdilenKullaniciId == Model.Kullanici.Id);
+            }
+            @if(takipEdilme != null && takipEtme != null)
+            {
+                <p class="text-center"><b style="color:white;background-color:#0D9008;border-radius:5px;" class="small">Birbirinizi Takip Ediyorsunuz</b></p>
+            }
+            else if (takipEdilme != null && takipEtme == null)
+            {
+                <p class="text-center"><b style="color:white;background-color:#F7820C;border-radius:5px;" class="small">Seni Takip Ediyor</b></p>
+            }
+        <hr />
+        @{ var isFollow = db.Takip.FirstOrDefault(x => x.TakipEdenKullaniciId == user.Id && x.TakipEdilenKullaniciId == Model.Kullanici.Id);}
+        @if(isFollow == null)
+        {
+            <a href="/Kullanici/TakipEt/@Model.Kullanici.Id" class="btn btn-success btn-sm btn3d">
+                <img src="@Url.Content(Model.Kullanici.PpPath)" class="img-circle" width="24" height="24"/>&nbsp;
+                Takip Et
+            </a>
+        }
+        else
+        {
+            <a href="/Kullanici/TakibiBirak/@Model.Kullanici.Id" class="btn btn-danger btn-sm btn3d">
+                <img src="@Url.Content(Model.Kullanici.PpPath)" class="img-circle" width="24" height="24"/>&nbsp;
+                Takibi Bırak
+            </a>
+        }
+
+    </div>
+
+    <div class="col-md-7">
+        <hr />
+        <div class="text-center">
+            <p>
+                <b>
+                    @fotografSayisi Gönderi &nbsp;&nbsp;&nbsp;
+                    <button type="button" class="btn btn-primary btn-sm btn3d" data-toggle="modal" data-target="#takipModal" data-usr-id="@Model.Kullanici.Id">@takipSayisi Takip</button>
+                    &nbsp;&nbsp;&nbsp;
+                    <button type="button" class="btn btn-primary btn-sm btn3d" data-toggle="modal" data-target="#takipciModal" data-usr-id="@Model.Kullanici.Id">@takipciSayisi Takipçi</button>
+                </b>
+            </p>
+        </div>
+        <br />
+        <div class="form-group">
+            <label class="control-label col-md-2">Ad</label>
+            <div class="col-md-10">
+                <p class="form-control"><b>@Model.Kullanici.Ad</b></p>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="control-label col-md-2">Soyad</label>
+            <div class="col-md-10">
+                <p class="form-control"><b>@Model.Kullanici.Soyad</b></p>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="control-label col-md-2">@("@")</label>
+            <div class="col-md-10">
+                <p class="form-control"><b>@Model.Kullanici.Username</b></p>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="control-label col-md-2">Bio</label>
+            <div class="col-md-10">
+                <p class="form-control"><b>@Model.Kullanici.Bio</b></p>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+
+@foreach (var foto in Model.Fotograflar)
+{
+    if (foto != null)
+    {
+
+        <div class="col-md-4 table-bordered img-rounded" style="height:450px;">
+            <br />
+            <div class="col-md-12" data-foto-id="@foto.Id">
+
+                <div class="gallery">
+                    <button data-toggle="modal" data-target="#fotoModal" data-foto-id="@foto.Id" class="btn3d">
+                        <img src="@Url.Content(foto.FotoPath)" class="card-img-top img-rounded" width="300" height="300">
+                    </button>
+                    <div class="card-body">
+                        <br />
+                        @if (foto.Aciklamasi != null)
+                         {
+                            <p class="card-text"><span class="glyphicon glyphicon-tags" style="color:cornflowerblue"></span>&nbsp;&nbsp;<b>@foto.Aciklamasi</b></p>
+                         }
+                        else
+                        {
+                            <p class="card-text"><span class="glyphicon glyphicon-tags" style="color:cornflowerblue"></span> <br /> </p>
+                        }
+
+                        @if (foto.Yeri != null)
+                         {
+                            <span class="pull-right"><b>@foto.Zamani.Value.ToString("dd-MM-yyyy HH:mm ")</b></span>
+                            <p class="card-text"><h5 class="card-title"><span class="glyphicon glyphicon-map-marker" style="color:darksalmon"></span>&nbsp;&nbsp;<b>@foto.Yeri</b></h5></p>
+                         }
+                        else
+                        {
+                            <span class="pull-right"><b>@foto.Zamani.Value.ToString("dd-MM-yyyy HH:mm ")</b></span>
+                            <p class="card-text"><span class="glyphicon glyphicon-map-marker" style="color:darksalmon"></span> <br /> </p>
+                        }
+     
+                    </div>
+                    @{
+                        var begeniSayisi = db.Begeni.Where(x => x.FotografId == foto.Id).ToList().Count;
+                    }
+                </div>
+                <div class="text-left col-md-6">
+                    <button class="btn btn-default btn-sm btn3d" data-liked="false" data-foto-id="@foto.Id">
+                        <span class="glyphicon glyphicon-heart-empty like-star" style="color:crimson"></span>
+                    </button>
+                    <button class="btn btn-sm btn-danger btn3d" data-toggle="modal" data-target="#begeniModal" data-foto-id="@foto.Id">
+                        <span class="like-count">@begeniSayisi</span>
+                    </button>
+                </div>
+                @{ var yorumSayisi = db.Yorum.Where(m => m.FotografId == foto.Id).ToList().Count; }
+                <div class="text-right col-md-6">
+                    <button class="btn btn-primary btn-sm btn3d" data-toggle="modal" data-target="#yorumlarModal" data-foto-id="@foto.Id">@yorumSayisi Yorum</button>
+                </div>
+            </div>
+        </div>
+
+    }
+}
+
+
+<div class="modal fade" id="takipModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title text-center" id="myModalLabel"><b><span class="glyphicon glyphicon-user text-info"></span> Takip</b></h4>
+            </div>
+            <div class="modal-body" id="modal_body">
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+
+    $(function () {
+
+        $('#takipModal').on('show.bs.modal', function (e) {
+
+            var btn = $(e.relatedTarget);
+            var usrid = btn.data("usr-id");
+            $("#modal_body").load("/Kullanici/Takip/" + usrid);
+        })
+
+    });
+
+</script>
+
+<div class="modal fade" id="takipciModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title text-center" id="myModalLabel"><b><span class="glyphicon glyphicon-user text-info"></span> Takipçi</b></h4>
+            </div>
+            <div class="modal-body" id="modal_body2">
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    $(function () {
+
+        $('#takipciModal').on('show.bs.modal', function (e) {
+
+            var btn = $(e.relatedTarget);
+            var usrid = btn.data("usr-id");
+            $("#modal_body2").load("/Kullanici/Takipci/" + usrid);
+        })
+
+    });
+</script>
+
+<div class="modal fade" id="begeniModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title text-center" id="myModalLabel"><b><span class="glyphicon glyphicon-heart text-danger"></span> Beğenenler</b></h4>
+            </div>
+            <div class="modal-body" id="modal_body3">
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@*begenme islemi scripti, data- leri vermeyi unutma*@
+<script src="~/Scripts/begeniScript.js"></script>
+
+
+<div class="modal fade" id="yorumlarModal" tabindex="-1" role="dialog" aria-labelledby="yorumlarLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="yorumlarHeader">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <br />
+                <h4 class="modal-title text-center" id="yorumlarLabel"><b><span class="glyphicon glyphicon-comment text-primary"></span> Yorumlar</b></h4>
+            </div>
+            <div class="modal-body" id="yorumlarBody">
+
+            </div>
+            <div class="modal-footer" id="yorumlarFooter">
+                <button type="button" class="btn btn-primary" data-dismiss="modal">Kapat</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/Scripts/yorumScript.js"></script>
+
+<div class="modal fade" id="fotoModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title text-center" id="myModalLabel"><b><span class="glyphicon glyphicon-picture text-warning"></span> Gönderi</b></h4>
+            </div>
+            <div class="modal-body" id="modal_body4">
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    $(function () {
+
+        $('#fotoModal').on('show.bs.modal', function (e) {
+
+            var btn = $(e.relatedTarget);
+            var fotoid = btn.data("foto-id");
+            $("#modal_body4").load("/Fotograf/FotoGoster/" + fotoid);
+        })
+
+    });
+</script>
+
+
+

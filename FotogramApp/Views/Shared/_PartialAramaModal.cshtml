@@ -1,0 +1,63 @@
+﻿@using FotogramApp.Models.Entity
+@model List<Kullanici>
+
+@{
+    FotogramDbEntities db = new FotogramDbEntities();
+    var user = Session["user"] as Kullanici;
+}
+
+@foreach (var kullanici in Model)
+{
+
+    <div class="panel panel-primary">
+
+        <div class="panel-body tooltip-div">
+
+            <a href="/Kullanici/ProfileGit/@kullanici.Id" style="text-decoration:none;">
+                <img src="@Url.Content(kullanici.PpPath)" class="img-circle style_prevu_kit" width="32" height="32"/>&nbsp;
+            </a>
+            <a href="/Kullanici/ProfileGit/@kullanici.Id" data-placement="bottom" data-toggle="tooltip" style="text-decoration:none;">
+                <b>@kullanici.Username</b> &nbsp;
+            </a>
+            <b class="text-center small" style="color:#818080">@(kullanici.Ad + " " + kullanici.Soyad)</b>
+            
+            @{
+                var isFollow = db.Takip.FirstOrDefault(x => x.TakipEdenKullaniciId == user.Id && x.TakipEdilenKullaniciId == kullanici.Id);
+            }
+            @if (isFollow != null)
+            {
+                if (user.Id != kullanici.Id)
+                {
+                    <span class="pull-right">
+                        <a href="/Kullanici/TakibiBirak/@kullanici.Id" class="btn btn-danger btn-sm">Takibi Bırak</a>
+                    </span>
+                }
+            }
+            else
+            {
+                if (user.Id != kullanici.Id)
+                {
+                    <span class="pull-right">
+                        <a href="/Kullanici/TakipEt/@kullanici.Id" class="btn btn-success btn-sm">Takip Et</a>
+                    </span>
+                }
+            }
+            @{ 
+                var takipEdilme = db.Takip.FirstOrDefault(x => x.TakipEdenKullaniciId == kullanici.Id && x.TakipEdilenKullaniciId == user.Id);
+                var takipEtme = db.Takip.FirstOrDefault(x => x.TakipEdenKullaniciId == user.Id && x.TakipEdilenKullaniciId == kullanici.Id);
+            }
+            @if(takipEdilme != null && takipEtme != null)
+            {
+                <p class="text-center"><b style="color:white;background-color:#0D9008;border-radius:5px;" class="small">Birbirinizi Takip Ediyorsunuz</b></p>
+            }
+            else if (takipEdilme != null && takipEtme == null)
+            {
+                <p class="text-center"><b style="color:white;background-color:#F7820C;border-radius:5px;" class="small">Seni Takip Ediyor</b></p>
+            }
+
+        </div>
+        <div class="panel-footer text-center small">@kullanici.Bio</div>
+    </div>
+
+
+}

@@ -1,0 +1,100 @@
+﻿@using FotogramApp.Models.Entity
+@model Kullanici
+@{
+    ViewBag.Title = "Profil Düzenle ◦ Fotogram";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<script src="~/Scripts/hesap-sil.js"></script>
+<script src="~/Scripts/bootbox.min.js"></script>
+
+<div id="bar"></div>
+<div class="container">
+
+    <div class="row">
+        <h2><b><span class="glyphicon glyphicon-edit text-primary"></span> Profil Düzenle</b></h2>
+        <hr />
+    </div>
+
+   
+
+    <div class="row">
+        @using (Html.BeginForm("ProfilDuzenle", "Kullanici", FormMethod.Post, new { enctype = "multipart/form-data" }))
+        {
+            @Html.AntiForgeryToken()
+            <div class="form-horizontal">
+
+                <div class="col-md-3">
+                    <img src="@Url.Content(Model.PpPath)" class="img-circle" width="128" height="128" alt="Profil Fotoğrafı" />
+                    <br /><br />
+                    <input type="file" name="ImageFile" class="form-control"/>
+                    <br />
+                    <span class="glyphicon glyphicon-info-sign">&nbsp;</span>
+                    <span><i>Lütfen jpg, jpeg ya da png formatı kullanın.</i></span>
+                </div>
+
+
+                <div class="col-md-9">
+                    @Html.HiddenFor(x => x.Id)
+                    @Html.HiddenFor(x => x.ImageFile)
+                    @Html.HiddenFor(x => x.PpPath)
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Ad, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+                            @Html.EditorFor(m => m.Ad, new { htmlAttributes = new { @class = "form-control" } })
+                            @Html.ValidationMessageFor(m => m.Ad, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Soyad, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+                            @Html.EditorFor(m => m.Soyad, new { htmlAttributes = new { @class = "form-control" } })
+                            @Html.ValidationMessageFor(m => m.Soyad, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                     
+
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Username, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+                            @Html.EditorFor(m => m.Username, new { htmlAttributes = new { @class = "form-control" } })
+                            @if (TempData["usernameError"] != null)
+                            {
+                            <p class="text-center col-md-12" style="color:white;background-color:#da4737;border-radius:5px;"><b>@TempData["usernameError"]</b></p>
+                            }
+                            @Html.ValidationMessageFor(m => m.Username, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Bio, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+                            @Html.TextAreaFor(m => m.Bio, new { @class = "form-control", rows = "3" })
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Sifre, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+                            @Html.EditorFor(m => m.Sifre, new { htmlAttributes = new { @class = "form-control" } })
+                            @Html.ValidationMessageFor(m => m.Sifre, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="col-md-offset-2 col-md-10" id="divHesapSil">
+                            <input type="submit" value="Kaydet" class="btn btn-success btn3d" />
+                            <a href="/Kullanici/Profil/" class="btn btn-default btn3d">İptal</a>
+                            <a class="btn btn-danger btn3d pull-right btnHesapSil" data-id="@Model.Id">Hesabı Sil</a>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        }
+    </div>
+
+</div>
+

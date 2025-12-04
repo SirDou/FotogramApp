@@ -1,0 +1,305 @@
+﻿@using FotogramApp.Models.Entity
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>@ViewBag.Title</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="~/Image/icon2.png" rel="icon" />
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    <script src="~/Scripts/jquery-3.1.1.min.js"></script>
+    <script src="~/Scripts/bootstrap.min.js"></script>
+    <script src="~/Scripts/jquery.validate.min.js"></script>
+    <script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.6.3/css/font-awesome.min.css">
+
+
+</head>
+
+
+<body style="background-color:ghostwhite">
+
+    <nav class="navbar navbar-inverse navbar-fixed-top" role="navigation">
+        <!-- Brand and toggle get grouped for better mobile display -->
+        <div class="navbar-header">
+            <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+            </button>
+            <a href="/Home/Anasayfa/" class="navbar-brand">
+                <img src="~/Image/icon2.png" height="25" width="25" class="img-circle" />&nbsp;
+            </a>
+            <a class="navbar-brand" href="/Home/Anasayfa/">
+                <b class="small" style="color:snow">FOTOGRAM</b>
+            </a>
+
+        </div>
+        <!-- Collect the nav links, forms, and other content for toggling -->
+        <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+            @{
+                var user = Session["user"] as Kullanici;
+            }
+            <ul class="nav navbar-nav">
+                @if (user != null)
+                {
+                    <li><a href="/Home/Anasayfa/" style="color:snow"><span class="glyphicon glyphicon-home text-info"></span>&nbsp;&nbsp;Anasayfa</a></li>
+                    <li><a href="/Kullanici/Profil/" style="color:snow"><span class="glyphicon glyphicon-user text-success"></span>&nbsp;&nbsp;Profilim</a></li>
+                    <li><a href="/Fotograf/Begendiklerim/" style="color:snow"><span class="glyphicon glyphicon-heart text-danger"></span>&nbsp;&nbsp;Beğendiklerim</a></li>
+                    <li><a href="/Home/Kesfet/" style="color:snow"><span class="glyphicon glyphicon-globe text-warning"></span>&nbsp;&nbsp;Keşfet</a></li>
+                }
+
+            </ul>
+            <div class="col-sm-3 col-md-3">
+                @if (user != null)
+                {
+                    <div class="navbar-form" role="search">
+                        <div class="input-group">
+                            <input type="text" class="form-control text-center" placeholder="Kullanıcı" name="srcTxt" id="srcTxt">
+                            <div class="input-group-btn">
+                                <button class="btn btn-default" data-toggle="modal" data-target="#aramaModal"><i class="glyphicon glyphicon-search"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+            </div>
+
+            @{
+
+                List<Takip> takipBildirim = null;
+                List<Begeni> begeniBildirim = new List<Begeni>();
+                List<Yorum> yorumBildirim = new List<Yorum>();
+                if (user != null)
+                {
+                    FotogramDbEntities db = new FotogramDbEntities();
+
+                    takipBildirim = db.Takip.Where(x => x.TakipEdilenKullaniciId == user.Id).OrderByDescending(x => x.Id).ToList();
+
+                    var fotolarim = db.Fotograf.Where(x => x.Kullanici.Id == user.Id).ToList();
+
+                    foreach (var fotom in fotolarim)
+                    {
+                        var begenilenFotolarim = db.Begeni.Where(x => x.Fotograf.Id == fotom.Id).OrderByDescending(x => x.Id).ToList();
+                        foreach (var begenilenler in begenilenFotolarim)
+                        {
+                            begeniBildirim.Add(begenilenler);
+                        }
+
+                        var yorumlananFotolarim = db.Yorum.Where(x => x.Fotograf.Id == fotom.Id).OrderByDescending(x => x.Id).ToList();
+                        foreach (var yorumlananlar in yorumlananFotolarim)
+                        {
+                            yorumBildirim.Add(yorumlananlar);
+                        }
+                    }
+
+
+                }
+
+            }
+
+            <ul class="nav navbar-nav navbar-right">
+                @if (user != null)
+                {
+
+                    var PpPath = user.PpPath;
+                    <li><a href="/Kullanici/Profil/" style="color:snow;"><img src="@Url.Content(PpPath)" class="img-circle" width="23" height="23"/>&nbsp;&nbsp;@user.Username</a></li>
+                    <li><a href="/Kullanici/FotografYukle/" style="color:snow"><span class="glyphicon glyphicon-cloud-upload text-success"></span>&nbsp;&nbsp;Yeni Gönderi</a></li>
+
+                    <li class="dropdown">
+                        <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false" style="color:snow;">
+                            <span class="glyphicon glyphicon-bell" style="color:yellow"></span>
+                            &nbsp;Bildirimler&nbsp;&nbsp;@(takipBildirim.Count + begeniBildirim.Count + yorumBildirim.Count) <span class="caret" style="color:snow"></span>
+                        </a>
+                        <ul class="dropdown-menu multi-level">
+                            <li class="dropdown-submenu">
+                                <a href="#" tabindex="-1">
+
+                                    <b><span class="glyphicon glyphicon-user text-warning small"></span> Takipler&nbsp;&nbsp; @takipBildirim.Count</b>
+                                </a>
+                                <ul class="dropdown-menu dropdown-takip">
+                                    @if (takipBildirim != null)
+                                    {
+                                        foreach (var takip in takipBildirim.OrderByDescending(x => x.Id))
+                                        {
+                                            <li class="">
+                                                <a href="/Kullanici/ProfileGit/@takip.TakipEdenKullaniciId">
+                                                    <img src="@Url.Content(takip.Kullanici.PpPath)" class="img-circle style_prevu_kit" height="25" width="25" />&nbsp;
+                                                    <b>@(takip.Kullanici.Username + " " + "seni takip ediyor!")</b>
+                                                </a>
+                                            </li>
+                                        }
+                                    }
+                                </ul>
+                            </li>
+                            <li class="dropdown-submenu">
+                                <a href="#">
+
+                                    <b><span class="glyphicon glyphicon-comment text-primary small"></span> Yorumlar&nbsp;&nbsp; @yorumBildirim.Count</b>
+                                </a>
+                                <ul class="dropdown-menu">
+                                    @{
+                                        FotogramDbEntities db3 = new FotogramDbEntities();
+                                    }
+                                    @if (yorumBildirim != null)
+                                    {
+                                        foreach (var yorum in yorumBildirim.OrderByDescending(x => x.Id))
+                                        {
+
+                                            <li class="">
+                                                <a href="/Kullanici/ProfileGit/@yorum.Kullanici.Id">
+                                                    <img src="@Url.Content(yorum.Kullanici.PpPath)" class="img-circle style_prevu_kit" height="25" width="25" />&nbsp;
+                                                    <b>@(yorum.Kullanici.Username + " " + "gönderine yorum yaptı!")</b>
+                                                    @{
+                                                        var fotom = db3.Fotograf.Find(yorum.Fotograf.Id);
+                                                    }
+                                                    <img src="@Url.Content(fotom.FotoPath)" class="img-rounded pull-right style_prevu_kit" height="25" width="25"/>
+                                                </a>
+                                            </li>
+                                        }
+                                    }
+                                </ul>
+                            </li>
+                            <li class="dropdown-submenu">
+                                <a href="#">
+
+                                    <b><span class="glyphicon glyphicon-heart text-danger small"></span> Beğeniler&nbsp;&nbsp; @begeniBildirim.Count</b>
+                                </a>
+                                <ul class="dropdown-menu">
+                                    @{
+                                        FotogramDbEntities db2 = new FotogramDbEntities();
+                                    }
+                                    @if (begeniBildirim != null)
+                                    {
+                                        foreach (var begeni in begeniBildirim.OrderByDescending(x => x.Id))
+                                        {
+
+                                            <li class="">
+                                                <a href="/Kullanici/ProfileGit/@begeni.Kullanici.Id">
+                                                    <img src="@Url.Content(begeni.Kullanici.PpPath)" class="img-circle style_prevu_kit" height="25" width="25" />&nbsp;
+                                                    <b>
+                                                        @(begeni.Kullanici.Username + " " + "gönderini beğendi!")
+                                                    </b>
+                                                    @{
+                                                        var fotom = db2.Fotograf.Find(begeni.Fotograf.Id);
+                                                    }
+                                                    <img src="@Url.Content(fotom.FotoPath)" class="img-rounded pull-right style_prevu_kit" height="25" width="25" />
+                                                </a>
+                                            </li>
+                                        }
+                                    }
+                                </ul>
+                            </li>
+
+                        </ul>
+                    </li>
+
+                    <li><a href="/Kullanici/CikisYap/" class="navbar-brand text-right" style="color:snow;"><span class="glyphicon glyphicon-log-out small" style="color:coral"></span><text class="small">&nbsp;Çıkış</text></a></li>
+                }
+
+            </ul>
+        </div><!-- /.navbar-collapse -->
+    </nav>
+
+    <br />
+    <br />
+    <br />
+    <br />
+
+    <div class="container">
+        @RenderBody()
+    </div>
+
+
+    <br /><br /><br /><br />
+
+    <footer class="navbar-fixed-bottom small navbar-inverse col-md-12">
+        <div class="row">
+            <br />
+            <div class="col-md-4 text-center">
+                <p style="color:snow">
+                    <b><a href="/Home/Hakkimizda/" style="text-decoration:none;">Hakkımızda</a></b>
+                    <br />
+                    Developer: Doğukan <a href="/Kullanici/ProfileGit/1" style="text-decoration:none;"><b>@(" @SirDouu ")</b></a> ALTUNTAŞ
+                </p>
+            </div>
+            <div class="col-md-4 text-center">
+                <ul class="social-network social-circle">
+                    <li><a href="https://www.facebook.com/dogukan.altuntas.12" target="_blank" class="icoFacebook footerIcon" title="Facebook"><i class="fa fa-facebook"></i></a></li>
+                    <li><a href="https://twitter.com/SirDouu" target="_blank" class="icoTwitter footerIcon" title="Twitter"><i class="fa fa-twitter"></i></a></li>
+                    <li><a href="https://www.instagram.com/sirdouu/" target="_blank" class="icoInstagram footerIcon" title="Instagram"><i class="fa fa-instagram" aria-hidden="true"></i></a></li>
+                </ul>
+            </div>
+            <div class="col-md-4 text-center">
+                <p style="color:snow">
+                    All Rights Reserved<br />
+                    &copy; Fotogram @DateTime.Now.Year
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <a id="back-to-top" href="#" class="btn btn-lg back-to-top" role="button" title="Başa Dön" data-toggle="tooltip" data-placement="left" style="background-color:#2C2B2B;color:snow"><span class="glyphicon glyphicon-chevron-up"></span></a>
+
+    <link href="~/Content/sosyal-medya-button.css" rel="stylesheet" />
+    <script src="~/Scripts/back-to-top-buton.js"></script>
+    <link href="~/Content/back-to-top-buton.css" rel="stylesheet" />
+    <link href="~/Content/dropdown-submenu.css" rel="stylesheet" />
+    @*<link href="~/Content/btn3d.css" rel="stylesheet" />*@
+    <link href="~/Content/img-zoom.css" rel="stylesheet" />
+    <link href="~/Content/progress-bar.css" rel="stylesheet" />
+    <script src="~/Scripts/progress-bar.js"></script>
+
+    <div class="modal fade" id="aramaModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title text-center" id="myModalLabel"><b><span class="glyphicon glyphicon-search text-primary"></span> Arama Sonucu</b></h4>
+                </div>
+                <div class="aramaModal" id="aramaModalBody">
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        $(function () {
+
+
+            $('#aramaModal').on('show.bs.modal', function (e) {
+                var txtbox = $('#srcTxt');
+                var search = txtbox.val().toString();
+                $("#aramaModalBody").load("/Kullanici/KullaniciAra?search=" + search);
+
+            })
+        });
+
+
+    </script>
+
+
+</body>
+
+</html>
+
+
+    
+
+
+
+
+
+
+
+
+

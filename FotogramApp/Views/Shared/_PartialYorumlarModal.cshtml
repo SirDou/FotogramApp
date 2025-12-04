@@ -1,0 +1,75 @@
+﻿@using FotogramApp.Models.Entity
+@model List<Yorum>
+
+@{
+    var user = Session["user"] as Kullanici;
+    var kullaniciId = -1;
+    FotogramDbEntities db = new FotogramDbEntities();
+}
+
+
+@foreach (var yorumlar in Model)
+{
+    <div class="media">
+        <div class="media-left media-top">
+            <div class="media-object">
+                <span class="glyphicon glyphicon-comment"></span>
+            </div>
+        </div>
+        <div class="media-body">
+            <div>
+                <span class="col-md-10" id="comment_text_@yorumlar.Id" contenteditable="false">
+                    @yorumlar.İcerik
+                </span>
+                @if (user != null && user.Id == yorumlar.Kullanici.Id)
+                {
+                    <span class="col-md-2 text-right">
+                        <button type="button" class="btn btn-warning btn-xs btn3d" data-edit-mode="false"
+                                onclick="doComment(this, 'edit_clicked', @yorumlar.Id, '#comment_text_@yorumlar.Id');">
+                            <span class="glyphicon glyphicon-edit"></span>
+                        </button>
+                        <button type="button" class="btn btn-danger btn-xs btn3d"
+                                onclick="doComment(this, 'delete_clicked', @yorumlar.Id);">
+                            <span class="glyphicon glyphicon-trash"></span>
+                        </button>
+                    </span>
+                }
+                @{ 
+                    kullaniciId = yorumlar.Kullanici.Id;
+                    var PpPath = db.Kullanici.FirstOrDefault(x => x.Id == kullaniciId).PpPath;
+                }
+                <small class="col-md-12 text-right">
+                    <a href="/Kullanici/ProfileGit/@yorumlar.Kullanici.Id" style="text-decoration:none;">
+                        <span><img src="@Url.Content(PpPath)" class="img-circle" width="32" height="32" alt="Profil Fotoğrafı" />&nbsp;</span>
+                    </a>
+                    <a href="/Kullanici/ProfileGit/@yorumlar.Kullanici.Id" style="text-decoration:none;">
+                        <b>@yorumlar.Kullanici.Username &nbsp;&nbsp;&nbsp;&nbsp;</b>
+                    </a>
+                    <span class="glyphicon glyphicon-time"></span> @yorumlar.Zamani
+                </small>
+            </div>
+        </div>
+    </div>
+}
+
+
+@if (user != null)
+{
+    <div class="row">
+        <div class="col-md-12">
+            <hr />
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="input-group">
+                <input type="text" id="new_comment_text" class="form-control" placeholder="Yorumunuz...">
+                <span class="input-group-btn">
+                    <button class="btn btn-success" type="button" onclick="doComment(this, 'new_clicked', -1);">
+                        <span class="glyphicon glyphicon-send"></span> Gönder
+                    </button>
+                </span>
+            </div>
+        </div>
+    </div>
+}
